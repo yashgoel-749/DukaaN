@@ -1,0 +1,7 @@
+.next/
+.demo-data/
+node_modules/
+test-results/
+playwright-report/
+package-lock.json
+docs/previews/
