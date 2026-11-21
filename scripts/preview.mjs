@@ -11,6 +11,19 @@ try {
   await page.goto(process.env.PREVIEW_URL ?? "http://127.0.0.1:3000", {
     waitUntil: "networkidle",
   });
+  // Full-page screenshots do not scroll lazy images into the viewport.
+  await page.locator(".shop-image img").evaluateAll((images) => {
+    for (const image of images)
+      if (image instanceof HTMLImageElement) image.loading = "eager";
+  });
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll(".shop-image img")].every(
+      (image) =>
+        image instanceof HTMLImageElement &&
+        image.complete &&
+        image.naturalWidth > 0,
+    ),
+  );
   await page.screenshot({
     path: fileURLToPath(
       new URL("../docs/previews/desktop.png", import.meta.url),

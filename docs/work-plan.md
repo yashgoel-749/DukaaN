@@ -7,7 +7,7 @@
 - [x] Implement: discovery, request flow, server storage, ownership-protected tracking.
 - [x] Verify: domain tests, browser flows, responsive checks, production build.
 - [x] Scrap: no repeated ownership or architecture conflicts found.
-- [ ] Publish: commit and push to the user's empty `yashgoel-749/DukaaN` repository.
+- [x] Publish: commit and push to the user's empty `yashgoel-749/DukaaN` repository.
 
 Rubric: (1) honest demo/production boundary, (2) request validation and ownership,
 (3) low operational complexity, (4) PostgreSQL deployment path, (5) short call chains.
@@ -32,3 +32,9 @@ locally because Docker's daemon is not running and no test database is configure
 GitHub CI provisions PostgreSQL 17 and runs those tests against real SQL.
 Screenshot inspection: all 6 illustrative images loaded, no mobile horizontal
 overflow, and no JavaScript page errors. No speedup or load-scale claim is made.
+
+First GitHub run found missing optional native/WASM dependency entries during
+Linux `npm ci`. Regenerated the lockfile with npm 10.9.3 in a directory without
+installed modules or an old lockfile. The Linux-targeted clean-install dry run
+passes with that npm version. Production previews are captured from
+`next start`, not the development server.
