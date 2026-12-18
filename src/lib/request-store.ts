@@ -13,6 +13,7 @@ import {
   createRequestView,
   requestIdSchema,
   storedRequestSchema,
+  type ListedRequest,
   type RequestDraft,
   type RequestView,
 } from "./requests";
@@ -186,22 +187,32 @@ export async function saveRequest({
   });
 }
 
-export async function listRequests(ownerHash: string): Promise<RequestView[]> {
+function toListedRequest(
+  record: ReturnType<typeof storedRequestSchema.parse>,
+): ListedRequest {
+  return { ...record.view, shopChoice: record.draft.shop };
+}
+
+export async function listRequests(
+  ownerHash: string,
+): Promise<ListedRequest[]> {
   if (appMode() === "production") {
     const result = await database().query<{ record: unknown }>(
       "SELECT record FROM shop_requests WHERE owner_hash = $1 ORDER BY created_at DESC LIMIT 50",
       [ownerHash],
     );
-    return result.rows.map((row) => storedRequestSchema.parse(row.record).view);
+    return result.rows.map((row) =>
+      toListedRequest(storedRequestSchema.parse(row.record)),
+    );
   }
   await mkdir(demoDirectory(), { recursive: true });
   const files = await readdir(demoDirectory());
-  const owned: RequestView[] = [];
+  const owned: ListedRequest[] = [];
   for (const file of files) {
     const id = requestIdSchema.safeParse(file.replace(/\.json$/, ""));
     if (!file.endsWith(".json") || !id.success) continue;
     const record = await readDemo(id.data);
-    if (record?.ownerHash === ownerHash) owned.push(record.view);
+    if (record?.ownerHash === ownerHash) owned.push(toListedRequest(record));
   }
   return owned
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))

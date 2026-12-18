@@ -22,6 +22,7 @@ import {
   requestViewSchema,
   shopChoiceSchema,
   type RequestItem,
+  type ListedRequest,
   type RequestView,
   type ShopChoice,
 } from "@/lib/requests";
@@ -36,19 +37,21 @@ type Step =
 
 export function RequestDialog({
   shop,
+  previous,
   mode,
   onClose,
   onTrack,
 }: {
   shop: Shop | null;
+  previous?: ListedRequest;
   mode: "demo" | "production";
   onClose: () => void;
   onTrack: () => void;
 }) {
   const [step, setStep] = useState<Step>({ kind: "list" });
-  const [items, setItems] = useState<RequestItem[]>([]);
-  const [customName, setCustomName] = useState("");
-  const [customArea, setCustomArea] = useState("");
+  const [items, setItems] = useState<RequestItem[]>(previous?.items ?? []);
+  const [customName, setCustomName] = useState(previous?.shopName ?? "");
+  const [customArea, setCustomArea] = useState(previous?.shopArea ?? "");
   const [itemName, setItemName] = useState("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -91,15 +94,16 @@ export function RequestDialog({
       setError("A request can include up to 20 different items.");
       return;
     }
-    setItems((current) =>
-      current.some((item) => item.name === trimmed)
-        ? current.map((item) =>
-            item.name === trimmed
+    setItems((current) => {
+      const existing = current.findIndex((item) => item.name === trimmed);
+      return existing >= 0
+        ? current.map((item, index) =>
+            index === existing
               ? { ...item, quantity: Math.min(item.quantity + 1, 20) }
               : item,
           )
-        : [...current, { name: trimmed, quantity: 1 }],
-    );
+        : [...current, { name: trimmed, quantity: 1 }];
+    });
     setItemName("");
     setError("");
   }
@@ -233,6 +237,12 @@ export function RequestDialog({
           )}
           {step.kind === "list" ? (
             <div className="request-list-step">
+              {previous && (
+                <p className="inline-notice">
+                  Copied from a past request. Edit the list before submitting.
+                  Contact details and notes weren’t copied.
+                </p>
+              )}
               {!shop ? (
                 <div className="field-grid">
                   <label className="field">
@@ -331,8 +341,8 @@ export function RequestDialog({
                 </div>
               ) : (
                 <div className="basket-items">
-                  {items.map((item) => (
-                    <div className="basket-row" key={item.name}>
+                  {items.map((item, index) => (
+                    <div className="basket-row" key={`${item.name}-${index}`}>
                       <span>{item.name}</span>
                       <div className="quantity-control">
                         <button
@@ -340,8 +350,8 @@ export function RequestDialog({
                           disabled={item.quantity === 1}
                           onClick={() =>
                             setItems(
-                              items.map((entry) =>
-                                entry.name === item.name
+                              items.map((entry, entryIndex) =>
+                                entryIndex === index
                                   ? { ...entry, quantity: entry.quantity - 1 }
                                   : entry,
                               ),
@@ -358,8 +368,8 @@ export function RequestDialog({
                           disabled={item.quantity === 20}
                           onClick={() =>
                             setItems(
-                              items.map((entry) =>
-                                entry.name === item.name
+                              items.map((entry, entryIndex) =>
+                                entryIndex === index
                                   ? { ...entry, quantity: entry.quantity + 1 }
                                   : entry,
                               ),
@@ -374,7 +384,9 @@ export function RequestDialog({
                         aria-label={`Remove ${item.name}`}
                         onClick={() =>
                           setItems(
-                            items.filter((entry) => entry.name !== item.name),
+                            items.filter(
+                              (_, entryIndex) => entryIndex !== index,
+                            ),
                           )
                         }
                       >

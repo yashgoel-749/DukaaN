@@ -66,6 +66,11 @@ export default function Policies() {
         or losing the cookie means losing access. There is no account recovery
         or cross-device login yet.
       </p>
+      <p>
+        Saved shops use browser storage, separate from your request cookie.
+        Saving a shop stores only its sample catalogue ID in this browser and
+        does not send it to the server. Clearing site data removes saved shops.
+      </p>
       <h2>Deletion and retention</h2>
       <p>
         You can delete a saved request and its contact details through My

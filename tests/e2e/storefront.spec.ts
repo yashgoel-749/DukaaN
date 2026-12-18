@@ -19,6 +19,44 @@ test("discovery filters shops and supports an empty search", async ({
   ).toBeVisible();
 });
 
+test("quick product search shows the matching sample item", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Milk", exact: true }).click();
+  await expect(page.getByRole("button", { name: /^Shop at/ })).toHaveCount(1);
+  const shop = page.getByRole("button", { name: "Shop at Everyday Kirana" });
+  await expect(shop.getByText("Amul milk · 500 ml")).toBeVisible();
+  await expect(shop).toBeInViewport();
+  await shop.click();
+  await expect(
+    page.getByRole("button", { name: "Add Amul milk · 500 ml" }),
+  ).toBeVisible();
+});
+
+test("saved shops survive reload and can be removed without opening the shop", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const saved = page.getByRole("button", { name: "Saved shops", exact: true });
+  await saved.click();
+  await expect(
+    page.getByRole("heading", { name: "No saved shops yet" }),
+  ).toBeVisible();
+  await saved.click();
+  const heart = page.getByRole("button", { name: "Save Everyday Kirana" });
+  await heart.click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.reload();
+  await saved.click();
+  await expect(page.getByRole("button", { name: /^Shop at/ })).toHaveCount(1);
+  await expect(heart).toHaveAttribute("aria-pressed", "true");
+  await heart.click();
+  await expect(
+    page.getByRole("heading", { name: "No saved shops yet" }),
+  ).toBeVisible();
+});
+
 test("custom shop request saves, survives reload, and can be deleted", async ({
   page,
 }) => {
@@ -51,6 +89,22 @@ test("custom shop request saves, survives reload, and can be deleted", async ({
   await page.reload();
   await page.getByRole("button", { name: "My requests" }).click();
   await expect(page.getByRole("heading", { name: shopName })).toBeVisible();
+  await page.getByRole("button", { name: "Reuse list" }).click();
+  await expect(dialog.getByLabel("Shop name", { exact: true })).toHaveValue(
+    shopName,
+  );
+  await expect(dialog.getByLabel("Shop area / address")).toHaveValue(
+    "Demo street, Lajpat Nagar, Delhi",
+  );
+  await expect(dialog.getByLabel("Quantity for A4 notebook")).toHaveText("2");
+  await dialog.getByRole("button", { name: "Decrease A4 notebook" }).click();
+  await expect(dialog.getByLabel("Quantity for A4 notebook")).toHaveText("1");
+  await dialog.getByRole("button", { name: "Review my request" }).click();
+  await expect(dialog.getByLabel("Your name")).toBeEmpty();
+  await expect(dialog.getByRole("checkbox")).not.toBeChecked();
+  await dialog.getByRole("button", { name: "Close dialog" }).click();
+  await page.getByRole("button", { name: "My requests" }).click();
+  await expect(dialog.getByText("× 2", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Delete request & details" }).click();
   await page.getByRole("button", { name: "Yes, delete" }).click();
   await expect(

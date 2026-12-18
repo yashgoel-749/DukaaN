@@ -28,6 +28,8 @@ import {
   X,
 } from "lucide-react";
 import { categories, shops, shopImage, type Shop } from "@/lib/catalog";
+import type { ListedRequest } from "@/lib/requests";
+import { toggleSavedShop, useSavedShops } from "@/lib/saved-shops";
 import { Dialog } from "./dialog";
 import { RequestDialog } from "./request-dialog";
 import { TrackingDialog } from "./tracking-dialog";
@@ -42,22 +44,44 @@ const categoryIcons = [
   PawPrint,
 ];
 type Panel = "location" | "tracking" | "merchant" | "help" | null;
+const quickSearches = ["Milk", "Mithai", "Notebook"];
 
 export function Storefront({ mode }: { mode: "demo" | "production" }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All shops");
   const [panel, setPanel] = useState<Panel>(null);
-  const [request, setRequest] = useState<{ shop: Shop | null } | null>(null);
+  const [request, setRequest] = useState<{
+    shop: Shop | null;
+    previous?: ListedRequest;
+  } | null>(null);
+  const [savedOnly, setSavedOnly] = useState(false);
+  const savedShops = useSavedShops();
   const [mobileMenu, setMobileMenu] = useState(false);
   const [locationQuery, setLocationQuery] = useState("");
   const [locationNotice, setLocationNotice] = useState("");
-  const filtered = shops.filter(
-    (shop) =>
-      (category === "All shops" || shop.category === category) &&
-      `${shop.name} ${shop.category} ${shop.area}`
-        .toLowerCase()
-        .includes(query.toLowerCase()),
-  );
+  const search = query.trim().toLowerCase();
+  const terms = search ? search.split(/\s+/) : [];
+  const filtered = shops.flatMap((shop) => {
+    if (
+      (category !== "All shops" && shop.category !== category) ||
+      (savedOnly && !savedShops.includes(shop.id))
+    )
+      return [];
+    const matches = (value: string) =>
+      terms.every((term) => value.toLowerCase().includes(term));
+    const product = search
+      ? shop.products.find((entry) => matches(entry.name))
+      : undefined;
+    return product || matches(`${shop.name} ${shop.category} ${shop.area}`)
+      ? [{ shop, product }]
+      : [];
+  });
+
+  function revealShops() {
+    const heading = document.getElementById("shops-heading");
+    heading?.focus({ preventScroll: true });
+    document.getElementById("shops")?.scrollIntoView();
+  }
 
   function selectLocation() {
     if (locationQuery && !/lajpat|delhi|110024/i.test(locationQuery)) {
@@ -127,7 +151,11 @@ export function Storefront({ mode }: { mode: "demo" | "production" }) {
             For shopkeepers <ArrowUpRight size={14} />
           </button>
         </nav>
-        <button className="orders-button" onClick={() => setPanel("tracking")}>
+        <button
+          className="orders-button"
+          aria-label="My requests"
+          onClick={() => setPanel("tracking")}
+        >
           <ShoppingBag size={18} />
           <span>My requests</span>
         </button>
@@ -171,9 +199,7 @@ export function Storefront({ mode }: { mode: "demo" | "production" }) {
               className="hero-search"
               onSubmit={(event) => {
                 event.preventDefault();
-                document
-                  .getElementById("shops")
-                  ?.scrollIntoView({ behavior: "smooth" });
+                revealShops();
               }}
             >
               <Search size={21} />
@@ -183,6 +209,7 @@ export function Storefront({ mode }: { mode: "demo" | "production" }) {
               <input
                 id="hero-search"
                 placeholder="Find a shop or everyday essential"
+                maxLength={100}
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
               />
@@ -190,10 +217,36 @@ export function Storefront({ mode }: { mode: "demo" | "production" }) {
                 <ArrowRight size={21} />
               </button>
             </form>
-            <div className="hero-search-hint">
-              Can’t find your shop?{" "}
-              <button onClick={() => setRequest({ shop: null })}>
-                Request any local shop <ArrowUpRight size={13} />
+            <div
+              className="quick-searches"
+              aria-label="Quick searches"
+              role="group"
+            >
+              <span>Try searching</span>
+              {quickSearches.map((term) => (
+                <button
+                  key={term}
+                  type="button"
+                  onClick={() => {
+                    setCategory("All shops");
+                    setSavedOnly(false);
+                    setQuery(term);
+                    revealShops();
+                  }}
+                >
+                  {term}
+                </button>
+              ))}
+            </div>
+            <div className="hero-actions">
+              <a className="primary-button" href="#shops">
+                Explore shops <ArrowRight size={17} />
+              </a>
+              <button
+                className="outline-button"
+                onClick={() => setRequest({ shop: null })}
+              >
+                Request any local shop <ArrowUpRight size={16} />
               </button>
             </div>
             <div className="hero-assurances">
@@ -290,7 +343,7 @@ export function Storefront({ mode }: { mode: "demo" | "production" }) {
               <div className="eyebrow">
                 GOOD THINGS ARE JUST AROUND THE CORNER
               </div>
-              <h2>
+              <h2 id="shops-heading" tabIndex={-1}>
                 A little local.{" "}
                 <span className="serif-word">A lot to love.</span>
               </h2>
@@ -324,15 +377,33 @@ export function Storefront({ mode }: { mode: "demo" | "production" }) {
             })}
           </div>
           <div className="result-toolbar">
-            <span>
+            <button
+              className="saved-filter"
+              aria-pressed={savedOnly}
+              aria-label="Saved shops"
+              onClick={() => {
+                setSavedOnly(!savedOnly);
+                setCategory("All shops");
+                setQuery("");
+              }}
+            >
+              <Heart size={15} fill={savedOnly ? "currentColor" : "none"} />{" "}
+              Saved shops <span>{savedShops.length}</span>
+            </button>
+            <span className="result-count" role="status">
               {filtered.length} {filtered.length === 1 ? "shop" : "shops"}
-              {query ? ` matching “${query}”` : " to explore"}
+              {search
+                ? ` matching “${query.trim()}”`
+                : savedOnly
+                  ? " saved"
+                  : " to explore"}
             </span>
-            {(query || category !== "All shops") && (
+            {(search || category !== "All shops" || savedOnly) && (
               <button
                 onClick={() => {
                   setQuery("");
                   setCategory("All shops");
+                  setSavedOnly(false);
                 }}
               >
                 Clear filters <X size={13} />
@@ -343,72 +414,107 @@ export function Storefront({ mode }: { mode: "demo" | "production" }) {
             </span>
           </div>
           <div className="shop-grid">
-            {filtered.map((shop) => (
-              <button
-                className="shop-card"
-                key={shop.id}
-                onClick={() => setRequest({ shop })}
-                aria-label={`Shop at ${shop.name}`}
-              >
-                <div
-                  className="shop-image"
-                  style={{ backgroundColor: shop.accent }}
+            {filtered.map(({ shop, product }) => (
+              <article className="shop-tile" key={shop.id}>
+                <button
+                  className="shop-card"
+                  onClick={() => setRequest({ shop })}
+                  aria-label={`Shop at ${shop.name}`}
                 >
-                  {/* Catalogue photographs are illustrative, not representations of actual sellers. */}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={shopImage(shop.image)}
-                    alt={`${shop.category} illustration`}
-                    loading="lazy"
-                    width="700"
-                    height="440"
+                  <div
+                    className="shop-image"
+                    style={{ backgroundColor: shop.accent }}
+                  >
+                    {/* Catalogue photographs are illustrative, not representations of actual sellers. */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={shopImage(shop.image)}
+                      alt={`${shop.category} illustration`}
+                      loading="lazy"
+                      width="700"
+                      height="440"
+                    />
+                    <span className="shop-tag">{shop.tag}</span>
+                  </div>
+                  <div className="shop-info">
+                    <div className="shop-name-row">
+                      <h3>{shop.name}</h3>
+                      <span>Sample</span>
+                    </div>
+                    <p>
+                      {shop.category} <span>·</span> {shop.area}
+                    </p>
+                    {product && (
+                      <span className="product-match">
+                        <Search size={13} /> {product.name}
+                      </span>
+                    )}
+                    <div className="shop-card-footer">
+                      <span>
+                        <MapPin size={13} />
+                        {shop.distance.toFixed(1)} km
+                      </span>
+                      <span>
+                        <Clock3 size={13} />
+                        {shop.estimate}
+                        <small> est.</small>
+                      </span>
+                      <span className="request-link">
+                        Make a list <ArrowRight size={13} />
+                      </span>
+                    </div>
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  className="save-shop"
+                  aria-label={`Save ${shop.name}`}
+                  aria-pressed={savedShops.includes(shop.id)}
+                  onClick={() => toggleSavedShop(shop.id)}
+                >
+                  <Heart
+                    size={19}
+                    fill={
+                      savedShops.includes(shop.id) ? "currentColor" : "none"
+                    }
                   />
-                  <span className="shop-tag">{shop.tag}</span>
-                  <span className="shop-arrow">
-                    <ArrowUpRight size={19} />
-                  </span>
-                </div>
-                <div className="shop-info">
-                  <div className="shop-name-row">
-                    <h3>{shop.name}</h3>
-                    <span>Sample</span>
-                  </div>
-                  <p>
-                    {shop.category} <span>·</span> {shop.area}
-                  </p>
-                  <div className="shop-card-footer">
-                    <span>
-                      <MapPin size={13} />
-                      {shop.distance.toFixed(1)} km
-                    </span>
-                    <span>
-                      <Clock3 size={13} />
-                      {shop.estimate}
-                      <small> est.</small>
-                    </span>
-                    <span className="request-link">
-                      Make a list <ArrowRight size={13} />
-                    </span>
-                  </div>
-                </div>
-              </button>
+                </button>
+              </article>
             ))}
           </div>
-          {!filtered.length && (
+          {!filtered.length && savedOnly && !savedShops.length ? (
             <div className="empty-state">
-              <Search size={30} />
-              <h3>No sample shops match your search</h3>
-              <p>
-                Your preferred shop might not be listed. Send its name and
-                location instead.
-              </p>
+              <Heart size={30} />
+              <h3>No saved shops yet</h3>
+              <p>Tap the heart on a shop to keep it handy in this browser.</p>
               <button
                 className="primary-button"
-                onClick={() => setRequest({ shop: null })}
+                onClick={() => {
+                  setSavedOnly(false);
+                  setQuery("");
+                  setCategory("All shops");
+                }}
               >
-                Request your shop <ArrowRight size={17} />
+                Explore shops <ArrowRight size={17} />
               </button>
             </div>
+          ) : (
+            !filtered.length && (
+              <div className="empty-state">
+                <Search size={30} />
+                <h3>No sample shops match your search</h3>
+                <p>
+                  Your preferred shop might not be listed. Send its name and
+                  location instead.
+                </p>
+                <button
+                  className="primary-button"
+                  onClick={() => setRequest({ shop: null })}
+                >
+                  Request your shop <ArrowRight size={17} />
+                </button>
+              </div>
+            )
           )}
           <div className="request-banner">
             <div className="request-banner-icon">
@@ -610,6 +716,7 @@ export function Storefront({ mode }: { mode: "demo" | "production" }) {
       {request && (
         <RequestDialog
           shop={request.shop}
+          previous={request.previous}
           mode={mode}
           onClose={() => setRequest(null)}
           onTrack={() => {
@@ -619,7 +726,18 @@ export function Storefront({ mode }: { mode: "demo" | "production" }) {
         />
       )}
       {panel === "tracking" && (
-        <TrackingDialog onClose={() => setPanel(null)} />
+        <TrackingDialog
+          onClose={() => setPanel(null)}
+          onReuse={(previous) => {
+            const choice = previous.shopChoice;
+            const shop =
+              choice.kind === "catalog"
+                ? (shops.find((entry) => entry.id === choice.id) ?? null)
+                : null;
+            setPanel(null);
+            setRequest({ shop, previous });
+          }}
+        />
       )}
       {panel === "location" && (
         <Dialog title="Your neighbourhood" onClose={() => setPanel(null)}>

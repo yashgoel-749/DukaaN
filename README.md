@@ -25,6 +25,11 @@ To test the full flow, select a shop or request a custom shop. Add items,
 review the estimate, fill sample details, and submit. **My requests** shows the
 saved request after a refresh. You can delete its record and contact details there.
 
+Search for a shop or a sample product to find matching shops. Tap the heart on
+a shop card to bookmark it in this browser. Use **Saved shops** to see only your
+bookmarks. In **My requests**, choose **Reuse list** to start a new draft with the
+same shop and items. DukaanSe does not copy contact details, notes, or consent.
+
 Requests are private to the current browser cookie. Clearing cookies loses
 access. Demo files persist in `.demo-data/requests/`; they are not committed.
 

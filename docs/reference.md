@@ -13,13 +13,15 @@ state transitions before it needs independent services.
 
 ## Working behaviour
 
-- Search illustrative shops by name, category, and area.
+- Search illustrative shops by name, category, area, and sample products.
+- Bookmark sample shops in the current browser and filter to those bookmarks.
 - Filter categories and view empty results.
 - Select sample products or add custom named items with quantities.
 - Request an unlisted shop by name and address.
 - Review server-reconstructed indicative fees and known goods amounts.
 - Submit a validated, bounded request without payment.
 - View browser-owned server records, including after refresh.
+- Copy the shop choice and items from a past request into an editable draft.
 - Delete owned requests and saved contact information.
 - Read pilot privacy terms, FAQs, and safety information.
 
@@ -38,7 +40,8 @@ The same UUID and content return the original receipt. Changed content under
 the same UUID returns 409. A successful response follows persistence.
 
 `GET /api/requests` returns up to 50 records owned by the browser. Contact
-details and the session hash are omitted from the returned views.
+details, notes, and the session hash are omitted. The list includes the original
+shop choice so a reused request keeps its catalogue or custom shop selection.
 
 `DELETE /api/requests/:id` deletes an owned record. Foreign or missing
 references return the same 404. Mutation requests require a matching Origin.

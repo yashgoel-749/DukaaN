@@ -1,16 +1,29 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Clock3, MapPin, RefreshCw, ShoppingBag, Trash2 } from "lucide-react";
-import { requestListSchema, type RequestView } from "@/lib/requests";
+import {
+  Clock3,
+  Copy,
+  MapPin,
+  RefreshCw,
+  ShoppingBag,
+  Trash2,
+} from "lucide-react";
+import { requestListSchema, type ListedRequest } from "@/lib/requests";
 import { Dialog } from "./dialog";
 
 type LoadState =
   | { kind: "loading" }
   | { kind: "failed"; message: string }
-  | { kind: "loaded"; requests: RequestView[] };
+  | { kind: "loaded"; requests: ListedRequest[] };
 
-export function TrackingDialog({ onClose }: { onClose: () => void }) {
+export function TrackingDialog({
+  onClose,
+  onReuse,
+}: {
+  onClose: () => void;
+  onReuse: (request: ListedRequest) => void;
+}) {
   const [state, setState] = useState<LoadState>({ kind: "loading" });
   const [refreshKey, setRefreshKey] = useState(0);
   const [deleteId, setDeleteId] = useState<string | null>(null);
@@ -152,6 +165,13 @@ export function TrackingDialog({ onClose }: { onClose: () => void }) {
                       minute: "2-digit",
                     }).format(new Date(request.createdAt))}
                   </time>
+                  <button
+                    className="reuse-button"
+                    disabled={deleting}
+                    onClick={() => onReuse(request)}
+                  >
+                    <Copy size={14} /> Reuse list
+                  </button>
                   <button
                     className="text-button delete-request"
                     onClick={() => {

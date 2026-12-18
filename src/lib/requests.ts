@@ -124,9 +124,15 @@ export const requestViewSchema = z
     mode: z.enum(["demo", "production"]),
   })
   .strict();
+const listedRequestSchema = requestViewSchema.extend({
+  shopChoice: shopChoiceSchema,
+});
+
+export type ListedRequest = z.infer<typeof listedRequestSchema>;
+
 export const requestListSchema = z
   .object({
-    requests: z.array(requestViewSchema),
+    requests: z.array(listedRequestSchema),
     mode: z.enum(["demo", "production"]),
   })
   .strict();
