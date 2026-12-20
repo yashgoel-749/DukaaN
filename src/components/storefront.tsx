@@ -96,6 +96,9 @@ export function Storefront({ mode }: { mode: "demo" | "production" }) {
 
   return (
     <>
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
       <div className="announcement">
         <span>
           <span className="status-dot" />
@@ -169,7 +172,7 @@ export function Storefront({ mode }: { mode: "demo" | "production" }) {
         </button>
       </header>
 
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <section className="hero section-wrap">
           <div className="hero-copy">
             <div className="eyebrow">
