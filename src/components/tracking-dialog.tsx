@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import {
   Clock3,
   Copy,
+  Download,
   MapPin,
   RefreshCw,
   ShoppingBag,
@@ -16,6 +17,20 @@ type LoadState =
   | { kind: "loading" }
   | { kind: "failed"; message: string }
   | { kind: "loaded"; requests: ListedRequest[] };
+
+function shoppingListHref({ shopName, shopArea, items }: ListedRequest) {
+  const inline = (value: string) => value.replace(/\s+/g, " ").trim();
+  const text = [
+    "DukaanSe shopping list",
+    `Shop: ${inline(shopName)} (${inline(shopArea)})`,
+    "",
+    ...items.map(({ name, quantity }) => `- ${quantity} × ${inline(name)}`),
+    "",
+    "Shopping list only. This is not a confirmed order.",
+    "",
+  ].join("\r\n");
+  return `data:text/plain;charset=utf-8,${encodeURIComponent(text.toWellFormed())}`;
+}
 
 export function TrackingDialog({
   onClose,
@@ -166,12 +181,19 @@ export function TrackingDialog({
                     }).format(new Date(request.createdAt))}
                   </time>
                   <button
-                    className="reuse-button"
+                    className="tracking-action"
                     disabled={deleting}
                     onClick={() => onReuse(request)}
                   >
                     <Copy size={14} /> Reuse list
                   </button>
+                  <a
+                    className="tracking-action"
+                    href={shoppingListHref(request)}
+                    download={`dukaanse-list-${request.id.slice(0, 8)}.txt`}
+                  >
+                    <Download size={14} /> Download list
+                  </a>
                   <button
                     className="text-button delete-request"
                     onClick={() => {

@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { test, expect } from "@playwright/test";
 
 test("keyboard users can skip the header and reach search", async ({
@@ -73,7 +74,7 @@ test("saved shops survive reload and can be removed without opening the shop", a
   ).toBeVisible();
 });
 
-test("custom shop request saves, survives reload, and can be deleted", async ({
+test("a saved custom request can be downloaded, reused, and deleted", async ({
   page,
 }) => {
   const shopName = `Demo Corner ${Date.now()}`;
@@ -92,6 +93,9 @@ test("custom shop request saves, survives reload, and can be deleted", async ({
   await dialog.getByRole("button", { name: "Review my request" }).click();
   await expect(dialog.getByText("Known amount + unpriced items")).toBeVisible();
   await dialog.getByRole("button", { name: "Use sample details" }).click();
+  await dialog
+    .getByPlaceholder("Brands, exact sizes, or no substitutions…")
+    .fill("Private customer note");
   await dialog.getByRole("checkbox").check();
   await dialog
     .getByRole("button", { name: "Submit request · no payment" })
@@ -105,6 +109,21 @@ test("custom shop request saves, survives reload, and can be deleted", async ({
   await page.reload();
   await page.getByRole("button", { name: "My requests" }).click();
   await expect(page.getByRole("heading", { name: shopName })).toBeVisible();
+  const downloadEvent = page.waitForEvent("download");
+  await dialog.getByRole("link", { name: "Download list" }).click();
+  const download = await downloadEvent;
+  expect(download.suggestedFilename()).toMatch(
+    /^dukaanse-list-[a-f0-9]{8}\.txt$/,
+  );
+  const downloadedList = await readFile(await download.path(), "utf8");
+  expect(downloadedList).toContain(
+    `Shop: ${shopName} (Demo street, Lajpat Nagar, Delhi)`,
+  );
+  expect(downloadedList).toContain("2 × A4 notebook");
+  expect(downloadedList).toContain("not a confirmed order");
+  expect(downloadedList).not.toMatch(
+    /Demo Customer|9999999999|Private customer note/,
+  );
   await page.getByRole("button", { name: "Reuse list" }).click();
   await expect(dialog.getByLabel("Shop name", { exact: true })).toHaveValue(
     shopName,
