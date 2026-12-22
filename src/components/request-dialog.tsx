@@ -7,6 +7,7 @@ import {
   Check,
   CheckCircle2,
   Clock3,
+  Link2,
   MapPin,
   Minus,
   Plus,
@@ -15,7 +16,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { z } from "zod";
-import { formatMoney, type Shop } from "@/lib/catalog";
+import { formatMoney, shopAnchor, type Shop } from "@/lib/catalog";
 import {
   estimateRequest,
   requestDraftSchema,
@@ -61,11 +62,26 @@ export function RequestDialog({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [sessionReady, setSessionReady] = useState(false);
+  const [share, setShare] = useState<
+    { kind: "idle" } | { kind: "copied" } | { kind: "manual"; url: string }
+  >({ kind: "idle" });
   const attempt = useRef<{ payload: string; id: string } | null>(null);
   const shopChoice: ShopChoice = shop
     ? { kind: "catalog", id: shop.id }
     : { kind: "custom", name: customName, area: customArea };
   const estimate = estimateRequest(shopChoice, items);
+
+  async function copyShopLink(selected: Shop) {
+    const url = new URL(window.location.href);
+    url.search = "";
+    url.hash = shopAnchor(selected.id);
+    try {
+      await navigator.clipboard.writeText(url.href);
+      setShare({ kind: "copied" });
+    } catch {
+      setShare({ kind: "manual", url: url.href });
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -284,6 +300,28 @@ export function RequestDialog({
               </p>
               {shop && (
                 <>
+                  <button
+                    type="button"
+                    className="outline-button"
+                    onClick={() => void copyShopLink(shop)}
+                  >
+                    <Link2 size={15} /> Copy shop link
+                  </button>
+                  {share.kind === "copied" && (
+                    <p className="inline-notice" role="status">
+                      Shop link copied.
+                    </p>
+                  )}
+                  {share.kind === "manual" && (
+                    <label className="field shop-share-field">
+                      Copy this shop link manually
+                      <input
+                        readOnly
+                        value={share.url}
+                        onFocus={(event) => event.currentTarget.select()}
+                      />
+                    </label>
+                  )}
                   <div className="small-section-label">
                     SAMPLE PICKS <span>Indicative prices only</span>
                   </div>

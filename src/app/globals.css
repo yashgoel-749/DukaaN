@@ -3026,6 +3026,14 @@ h2 {
   position: relative;
   min-width: 0;
 }
+.shop-tile:target {
+  outline: 3px solid #62883d;
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+.shop-share-field {
+  margin-top: 12px;
+}
 .shop-card {
   width: 100%;
   height: 100%;

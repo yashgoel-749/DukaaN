@@ -29,6 +29,8 @@ Search for a shop or a sample product to find matching shops. Tap the heart on
 a shop card to bookmark it in this browser. Use **Saved shops** to see only your
 bookmarks. In **My requests**, choose **Reuse list** to start a new draft with the
 same shop and items. DukaanSe does not copy contact details, notes, or consent.
+To share a sample shop, open its card and choose **Copy shop link**. The link
+opens the catalogue at that shop, without including any request details.
 Choose **Download list** to save the shop and shopping list as a text file for
 offline use. The file leaves out delivery details and request notes.
 

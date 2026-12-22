@@ -132,8 +132,18 @@ export const shops: Shop[] = [
   },
 ];
 
-export function shopImage(photo: string, width = 700) {
+export function shopAnchor(id: Shop["id"]) {
+  return `shop-${id}`;
+}
+
+export function shopImage(photo: string, width = 400) {
   return `https://images.unsplash.com/${photo}?auto=format&fit=crop&w=${width}&q=80`;
+}
+
+export function shopImageSrcSet(photo: string) {
+  return [240, 400, 560, 800, 1200]
+    .map((width) => `${shopImage(photo, width)} ${width}w`)
+    .join(", ");
 }
 
 export function formatMoney(rupees: number) {

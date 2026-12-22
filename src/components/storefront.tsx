@@ -27,7 +27,14 @@ import {
   Wrench,
   X,
 } from "lucide-react";
-import { categories, shops, shopImage, type Shop } from "@/lib/catalog";
+import {
+  categories,
+  shopAnchor,
+  shopImage,
+  shopImageSrcSet,
+  shops,
+  type Shop,
+} from "@/lib/catalog";
 import type { ListedRequest } from "@/lib/requests";
 import { toggleSavedShop, useSavedShops } from "@/lib/saved-shops";
 import { Dialog } from "./dialog";
@@ -418,7 +425,11 @@ export function Storefront({ mode }: { mode: "demo" | "production" }) {
           </div>
           <div className="shop-grid">
             {filtered.map(({ shop, product }) => (
-              <article className="shop-tile" key={shop.id}>
+              <article
+                className="shop-tile"
+                id={shopAnchor(shop.id)}
+                key={shop.id}
+              >
                 <button
                   className="shop-card"
                   onClick={() => setRequest({ shop })}
@@ -432,10 +443,13 @@ export function Storefront({ mode }: { mode: "demo" | "production" }) {
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={shopImage(shop.image)}
+                      srcSet={shopImageSrcSet(shop.image)}
+                      sizes="auto, (max-width: 640px) calc(50vw - 26px), (max-width: 900px) calc(50vw - 37px), (max-width: 1220px) calc((100vw - 116px) / 3), 368px"
                       alt={`${shop.category} illustration`}
                       loading="lazy"
-                      width="700"
-                      height="440"
+                      decoding="async"
+                      width="400"
+                      height="251"
                     />
                     <span className="shop-tag">{shop.tag}</span>
                   </div>

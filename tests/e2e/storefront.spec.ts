@@ -1,6 +1,41 @@
 import { readFile } from "node:fs/promises";
 import { test, expect } from "@playwright/test";
 
+test("a copied shop link opens the catalogue at that shop", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/?test=not-shared");
+  await page.getByRole("button", { name: "Shop at Paws & Pantry" }).click();
+  await page.getByRole("button", { name: "Copy shop link" }).click();
+  await expect(page.getByText("Shop link copied.")).toBeVisible();
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+  expect(new URL(link).search).toBe("");
+  const recipient = await context.newPage();
+  await recipient.goto(link);
+  const shop = recipient.getByRole("button", { name: "Shop at Paws & Pantry" });
+  await expect(shop).toBeInViewport();
+  await shop.click();
+  await expect(recipient.getByRole("dialog")).toHaveAccessibleName(
+    "Your list for Paws & Pantry",
+  );
+});
+
+test("a narrow screen requests a smaller catalogue photo", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const photo = page.getByRole("img", { name: "Groceries illustration" });
+  await photo.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() =>
+      photo.evaluate((img) =>
+        img instanceof HTMLImageElement ? img.currentSrc : "",
+      ),
+    )
+    .toContain("w=240&");
+});
+
 test("keyboard users can skip the header and reach search", async ({
   page,
 }) => {
