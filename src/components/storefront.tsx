@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowDown,
@@ -55,6 +55,7 @@ const quickSearches = ["Milk", "Mithai", "Notebook"];
 
 export function Storefront({ mode }: { mode: "demo" | "production" }) {
   const [query, setQuery] = useState("");
+  const searchInput = useRef<HTMLInputElement>(null);
   const [category, setCategory] = useState("All shops");
   const [panel, setPanel] = useState<Panel>(null);
   const [request, setRequest] = useState<{
@@ -218,11 +219,25 @@ export function Storefront({ mode }: { mode: "demo" | "production" }) {
               </label>
               <input
                 id="hero-search"
+                ref={searchInput}
                 placeholder="Find a shop or everyday essential"
                 maxLength={100}
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
               />
+              {query && (
+                <button
+                  type="button"
+                  className="clear-search"
+                  aria-label="Clear search"
+                  onClick={() => {
+                    setQuery("");
+                    searchInput.current?.focus();
+                  }}
+                >
+                  <X size={17} />
+                </button>
+              )}
               <button type="submit" aria-label="Explore matching shops">
                 <ArrowRight size={21} />
               </button>

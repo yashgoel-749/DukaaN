@@ -69,6 +69,13 @@ test("discovery filters shops and supports an empty search", async ({
   await expect(
     page.getByRole("heading", { name: "No sample shops match your search" }),
   ).toBeVisible();
+  const search = page.getByRole("textbox", {
+    name: "Search shops or essentials",
+  });
+  await page.getByRole("button", { name: "Clear search", exact: true }).click();
+  await expect(search).toBeEmpty();
+  await expect(search).toBeFocused();
+  await expect(page.getByRole("button", { name: /^Shop at/ })).toHaveCount(6);
 });
 
 test("quick product search shows the matching sample item", async ({

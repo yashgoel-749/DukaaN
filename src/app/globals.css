@@ -326,6 +326,15 @@ button {
   color: #fff;
   border-radius: 7px;
 }
+.hero-search .clear-search {
+  width: 32px;
+  flex-shrink: 0;
+  background: transparent;
+  color: var(--ink);
+}
+.hero-search .clear-search:hover {
+  background: var(--soft);
+}
 .hero-assurances {
   display: flex;
   gap: 24px;
