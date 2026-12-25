@@ -112,7 +112,7 @@ export function Storefront({ mode }: { mode: "demo" | "production" }) {
           <span className="status-dot" />
           {mode === "demo"
             ? "You’re exploring a demo. No real purchases or deliveries."
-            : "Request-first ordering · shop availability confirmed before payment"}
+            : "Request collection only. No live payments or deliveries."}
         </span>
         <a href="#how-it-works">
           A little more local <ArrowUpRight size={13} />
@@ -556,8 +556,8 @@ export function Storefront({ mode }: { mode: "demo" | "production" }) {
             <div>
               <h3>Your favourite shop isn’t here?</h3>
               <p>
-                Tell us its name and location. We’ll check before
-                confirming—never switch your shop without asking.
+                Save a request with the shop’s name, location, and your list.
+                This release does not send it to the shop.
               </p>
             </div>
             <button
@@ -575,8 +575,8 @@ export function Storefront({ mode }: { mode: "demo" | "production" }) {
               <div>
                 <div className="eyebrow">LESS RUNNING AROUND. MORE LIVING.</div>
                 <h2>
-                  From your shop{" "}
-                  <span className="serif-word">to your doorstep.</span>
+                  Make a list.{" "}
+                  <span className="serif-word">Save a request.</span>
                 </h2>
               </div>
               <span className="handwritten">
@@ -597,8 +597,8 @@ export function Storefront({ mode }: { mode: "demo" | "production" }) {
                 },
                 {
                   Icon: BadgeCheck,
-                  title: "Confirm, then relax",
-                  body: "Approve availability and the final price before paying. Delivery comes after confirmation.",
+                  title: "Save and review your request",
+                  body: "See your saved list in My requests. The shop is not contacted and no order is placed.",
                 },
               ].map(({ Icon, title, body }, index) => (
                 <div className="step" key={title}>
@@ -614,8 +614,8 @@ export function Storefront({ mode }: { mode: "demo" | "production" }) {
             <div className="payment-note">
               <ShieldCheck size={18} />
               <span>
-                <strong>Your money, your say.</strong> No online checkout until
-                the shop confirms. No payments to a rider’s personal UPI.
+                <strong>No payment or delivery.</strong> The prices and fees
+                shown are estimates, not quotes from a shop.
               </span>
             </div>
           </div>

@@ -1,7 +1,19 @@
 # Prepare the pilot for a public launch
 
-Do not accept real purchases through this request MVP. Complete these tasks
-before describing it as an operating delivery service.
+## Choose the right release
+
+| Release             | Status                         | What must be true                                                                                                                                                                |
+| ------------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Local demo          | Ready to test with sample data | Users can browse shops, save requests, and review or delete them. No purchases or deliveries.                                                                                    |
+| Hosted demo         | Not deployed                   | Use a test-only environment, keep it separate from production data, and do not collect real contact details. Put it behind invite access if you cannot prevent real submissions. |
+| Private order pilot | Not ready                      | In one neighbourhood, test the full order flow with participating shops: stock check, quote approval, payment, delivery, and exceptions such as refunds.                         |
+| Public ordering     | Not ready                      | Finish the checklist below and confirm that the pilot can handle orders, cancellations, refunds, and customer support before widening access.                                    |
+
+Getting a public URL is not the same as opening for orders. Even if you have
+shop approval, the current catalogue still contains sample listings, and the
+app does not send requests to shops.
+
+## Before opening for orders
 
 1. Check the DukaanSe trademark, company-name, and domain availability.
 2. Choose a serviceable neighbourhood and permitted product categories.

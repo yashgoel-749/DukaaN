@@ -226,8 +226,16 @@ test("mobile layout fits the viewport and navigation is usable", async ({
     .getByRole("link", { name: "How it works" })
     .click();
   await expect(
-    page.getByRole("heading", { name: "From your shop to your doorstep." }),
+    page.getByRole("heading", { name: "Make a list. Save a request." }),
   ).toBeInViewport();
+  await expect(
+    page.getByText("The shop is not contacted and no order is placed.", {
+      exact: false,
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("No payment or delivery.", { exact: true }),
+  ).toBeVisible();
 });
 
 test("failed submission preserves the form and never shows success", async ({
